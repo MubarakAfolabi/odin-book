@@ -1,5 +1,124 @@
 @import "tailwindcss";
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  --background: hsl(235 30% 8%);
+  --foreground: hsl(233 44% 96%);
+
+  /* Brand colour: this is the one users can change */
+  --primary: hsl(255 92% 76%);
+  --primary-foreground: hsl(235 30% 8%);
+
+  --secondary: hsl(232 32% 22%);
+  --secondary-foreground: hsl(233 44% 96%);
+
+  /* Highlight: liked heart, unread badge */
+  --accent: hsl(339 100% 74%);
+  --accent-foreground: hsl(235 30% 8%);
+
+  /* Inputs, received chat bubbles */
+  --muted: hsl(231 29% 18%);
+  --muted-foreground: hsl(230 22% 68%);
+
+  --mint: hsl(164 68% 73%);
+  --success: hsl(142 76% 36%);
+
+  --card: hsl(231 30% 13%);
+  --card-foreground: hsl(233 44% 96%);
+
+  --border: hsl(232 30% 20%);
+  --input: hsl(231 29% 18%);
+  --ring: hsl(255 92% 76%);
+
+  --radius: 1.25rem;
+
+  /* Extra surfaces */
+  --surface-3: hsl(233 36% 18%); /* active nav item, chips */
+  --nav: hsl(235 40% 12%); /* mobile bottom bar */
+  --backdrop: hsl(233 36% 4%); /* modal backdrop */
+  --border-strong: hsl(233 34% 28%);
+
+  /* Avatar palette */
+  --pink: hsl(336 100% 81%);
+  --gold: hsl(40 100% 74%);
+  --sky: hsl(217 100% 81%);
+  --lavender: hsl(253 95% 85%);
+  --lime: hsl(87 85% 68%);
+  --orange: hsl(29 100% 63%);
+  --online: hsl(158 64% 52%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-mint: var(--mint);
+  --color-success: var(--success);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface-3: var(--surface-3);
+  --color-nav: var(--nav);
+  --color-backdrop: var(--backdrop);
+  --color-border-strong: var(--border-strong);
+
+  --color-pink: var(--pink);
+  --color-gold: var(--gold);
+  --color-sky: var(--sky);
+  --color-lavender: var(--lavender);
+  --color-lime: var(--lime);
+  --color-orange: var(--orange);
+  --color-online: var(--online);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 8px);
+  --radius-sm: calc(var(--radius) - 12px);
+
+  --font-heading: var(--font-sora), sans-serif;
+  --font-sans: var(--font-manrope), sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
