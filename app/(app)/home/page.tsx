@@ -1,6 +1,7 @@
 import CreatePost from "@/components/home/CreatePost";
 import FollowRequest from "@/components/home/FollowRequest";
 import PostCard from "@/components/home/PostCard";
+import WhoToFollow from "@/components/home/WhoToFollow";
 import { posts } from "@/data/post";
 
 export default function Home() {
@@ -17,8 +18,9 @@ export default function Home() {
         </div>
       </section>
 
-      <aside className="shrink-0">
+      <aside className="hidden lg:flex flex-col gap-4 shrink-0">
         <FollowRequest />
+        <WhoToFollow />
       </aside>
     </div>
   );
