@@ -1,12 +1,11 @@
 import CreatePost from "@/components/home/CreatePost";
 import PostCard from "@/components/home/PostCard";
-import NavBar from "@/components/layout/NavBar";
 import { posts } from "@/data/post";
 
 export default function Home() {
   return (
-    <div>
-      <main className="flex flex-col gap-4 py-6 px-4 mb-20">
+    <div className="mx-auto max-w-300 h-dvh overflow-hidden">
+      <main className="h-full min-w-0 overflow-y-auto flex flex-col gap-4 py-4 px-4 mb-20">
         <h1 className="text-3xl mb-2">Home</h1>
         <CreatePost />
 
@@ -16,7 +15,6 @@ export default function Home() {
           ))}
         </section>
       </main>
-      <NavBar />
     </div>
   );
 }

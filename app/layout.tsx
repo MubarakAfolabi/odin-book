@@ -1,6 +1,5 @@
 import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
-import NavBar from "@/components/layout/NavBar";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -22,7 +21,7 @@ export const metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} ${sora.variable}`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

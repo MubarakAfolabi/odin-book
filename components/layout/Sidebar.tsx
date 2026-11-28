@@ -1,0 +1,89 @@
+"use client";
+
+import { Bell, House, MessageCircle, Search, User } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const nav = [
+  {
+    href: "/home",
+    icon: House,
+    name: "Home",
+  },
+  {
+    href: "/#",
+    icon: Search,
+    name: "Explore",
+  },
+  {
+    href: "/#",
+    icon: Bell,
+    name: "Activity",
+  },
+  {
+    href: "/#",
+    icon: MessageCircle,
+    name: "Chats",
+  },
+  {
+    href: "/#",
+    icon: User,
+    name: "Profile",
+  },
+];
+
+export default function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-muted-foreground">
+      <div className="flex items-center gap-2">
+        <div className="font-heading font-bold text-2xl bg-primary text-background h-8 w-8 flex items-center justify-center rounded-md">
+          O
+        </div>
+        <h1 className="text-2xl shrink-0">Odin Book</h1>
+      </div>
+
+      <div className="flex-1 flex flex-col gap-6">
+        <nav>
+          <ul className="flex flex-col gap-4">
+            {nav.map((route, index) => {
+              const Icon = route.icon;
+              return (
+                <li key={index}>
+                  <Link
+                    href={route.href}
+                    className={` ${pathname.includes(route.href) ? "bg-surface-3 text-primary" : "hover:bg-surface-3/50"} rounded-md py-2 px-3 text-muted-foreground flex items-center gap-4`}
+                  >
+                    <Icon size={22} />
+                    <p
+                      className={`${pathname.includes(route.href) ? "text-foreground" : ""}`}
+                    >
+                      {route.name}
+                    </p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <button className="bg-primary text-background font-bold p-3 rounded-full cursor-pointer">
+          New Post
+        </button>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background bg-red-100 `}
+        >
+          ID
+        </div>
+        <div>
+          <p className="font-bold">Idris Mubarak</p>
+          <p className="text-sm text-muted-foreground">@idris</p>
+        </div>
+      </div>
+    </aside>
+  );
+}

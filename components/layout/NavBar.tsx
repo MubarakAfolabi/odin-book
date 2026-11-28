@@ -36,7 +36,7 @@ export default function NavBar() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-nav">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-nav">
       <nav>
         <ul className="flex items-center justify-between py-1 px-4">
           {nav.map((route, index) => {
