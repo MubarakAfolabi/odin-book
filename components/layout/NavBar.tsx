@@ -21,7 +21,7 @@ const nav = [
     name: "Activity",
   },
   {
-    href: "/#",
+    href: "/chats",
     icon: MessageCircle,
     name: "Chats",
   },
