@@ -11,7 +11,7 @@ const nav = [
     name: "Home",
   },
   {
-    href: "/#",
+    href: "/explore",
     icon: Search,
     name: "Explore",
   },

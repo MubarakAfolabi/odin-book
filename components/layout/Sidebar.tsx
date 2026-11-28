@@ -11,7 +11,7 @@ const nav = [
     name: "Home",
   },
   {
-    href: "/#",
+    href: "/explore",
     icon: Search,
     name: "Explore",
   },
@@ -36,7 +36,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-muted-foreground">
+    <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
       <div className="flex items-center gap-2">
         <div className="font-heading font-bold text-2xl bg-primary text-background h-8 w-8 flex items-center justify-center rounded-md">
           O
