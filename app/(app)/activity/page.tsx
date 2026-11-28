@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import TimeAgo from "@/components/home/TimeAgo";
 import {
   activities,
   activityText,
   filters,
   type Activity,
 } from "@/data/activity";
+import TimeAgo from "@/components/ui/TimeAgo";
 
 type Status = "accepted" | "declined";
 

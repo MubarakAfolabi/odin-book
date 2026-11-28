@@ -1,7 +1,7 @@
 import CreatePost from "@/components/home/CreatePost";
 import FollowRequest from "@/components/home/FollowRequest";
-import PostCard from "@/components/home/PostCard";
 import WhoToFollow from "@/components/home/WhoToFollow";
+import PostCard from "@/components/ui/PostCard";
 import { posts } from "@/data/post";
 
 export default function Home() {

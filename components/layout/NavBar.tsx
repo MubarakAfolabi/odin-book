@@ -26,7 +26,7 @@ const nav = [
     name: "Chats",
   },
   {
-    href: "/#",
+    href: "/profile",
     icon: User,
     name: "Profile",
   },
