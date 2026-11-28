@@ -11,7 +11,7 @@ export default function ExplorePage() {
 
   return (
     <div className="flex gap-10 mx-auto max-w-300 py-4 px-4">
-      <section className="flex-1 min-w-0 space-y-4">
+      <section className="flex-1 min-w-0 flex flex-col gap-4">
         <h1 className="text-3xl mb-2">Explore</h1>
 
         <form>
