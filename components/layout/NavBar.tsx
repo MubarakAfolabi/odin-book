@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, House, MessageCircle, Search, User } from "lucide-react";
+import { Bell, House, MessageCircle, Search, User, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +19,11 @@ const nav = [
     href: "/activity",
     icon: Bell,
     name: "Activity",
+  },
+  {
+    href: "/people",
+    icon: Users,
+    name: "People",
   },
   {
     href: "/chats",

@@ -1,7 +1,7 @@
 export default function LoginPage() {
   return (
-    <main className="flex flex-col h-screen">
-      <div className="flex-2 flex flex-col gap-8 bg-primary text-background py-10 px-12">
+    <main className="flex flex-col md:flex-row h-screen">
+      <div className="flex-2 md:flex-1 flex flex-col md:justify-center gap-8 bg-primary text-background py-10 px-12">
         <div className="flex items-center gap-2">
           <div className="font-heading font-bold text-2xl bg-background text-primary h-10 w-10 flex items-center justify-center rounded-md">
             O
@@ -23,7 +23,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col justify-between gap-4 py-10 px-12">
+      <div className="flex-1 flex flex-col justify-between md:justify-center gap-4 py-10 px-12">
         <div>
           <h1 className="text-3xl">Welcome back</h1>
           <p className="text-muted-foreground">Sign in to see your feed.</p>

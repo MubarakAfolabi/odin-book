@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, House, MessageCircle, Search, User } from "lucide-react";
+import { useCreatePost } from "@/context/PostModalContext";
+import { Bell, House, MessageCircle, Search, User, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -21,6 +22,11 @@ const nav = [
     name: "Activity",
   },
   {
+    href: "/people",
+    icon: Users,
+    name: "People",
+  },
+  {
     href: "/chats",
     icon: MessageCircle,
     name: "Chats",
@@ -34,6 +40,7 @@ const nav = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { open } = useCreatePost();
 
   return (
     <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
@@ -68,7 +75,11 @@ export default function Sidebar() {
           </ul>
         </nav>
 
-        <button className="bg-primary text-background font-bold p-3 rounded-full cursor-pointer">
+        <button
+          type="button"
+          onClick={open}
+          className="bg-primary text-background font-bold p-3 rounded-full cursor-pointer"
+        >
           New Post
         </button>
       </div>
