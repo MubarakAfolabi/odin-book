@@ -1,41 +1,47 @@
+import Link from "next/link";
+
 export default function LoginPage() {
   return (
-    <main className="flex flex-col md:flex-row h-screen">
-      <div className="flex-2 md:flex-1 flex flex-col md:justify-center gap-8 bg-primary text-background py-10 px-12">
-        <div className="flex items-center gap-2">
-          <div className="font-heading font-bold text-2xl bg-background text-primary h-10 w-10 flex items-center justify-center rounded-md">
-            O
-          </div>
-          <h1 className="text-2xl">Odin Book</h1>
+    <form className="flex flex-col gap-8 mx-auto w-full max-w-xl">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="text-lg">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            aria-label="email"
+            className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
+          />
         </div>
-        <h1 className="text-5xl leading-18">
-          Share what you build. Follow who inspires you.
-        </h1>
-
-        <div className="flex flex-col gap-2 bg-background text-white p-4 rounded-md -rotate-3">
-          <div className="flex items-center gap-2">
-            <div className="bg-pink text-background text-sm h-8 w-8 flex items-center justify-center rounded-full">
-              AO
-            </div>
-            <h1>Amara Okafor</h1>
-          </div>
-          <p className="text-lg">Just deployed my first full-stack app.</p>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="password" className="text-lg">
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            aria-label="password"
+            className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
+          />
         </div>
       </div>
+      <div>
+        <button
+          type="submit"
+          className="w-full rounded-full bg-primary p-4 text-lg font-bold text-primary-foreground cursor-pointer"
+        >
+          Login
+        </button>
 
-      <div className="flex-1 flex flex-col justify-between md:justify-center gap-4 py-10 px-12">
-        <div>
-          <h1 className="text-3xl">Welcome back</h1>
-          <p className="text-muted-foreground">Sign in to see your feed.</p>
+        <div className="text-center text-muted-foreground">
+          not a user?{" "}
+          <Link href="/register" className="underline">
+            click here to register
+          </Link>
         </div>
-        <button className="bg-foreground text-background text-lg font-semibold p-3 rounded-md cursor-pointer">
-          Sign in with GitHub
-        </button>
-        <p className="text-center text-muted-foreground">or</p>
-        <button className="text-primary border border-primary text-lg font-semibold p-3 rounded-md cursor-pointer">
-          Continue as Guest
-        </button>
       </div>
-    </main>
+    </form>
   );
 }
