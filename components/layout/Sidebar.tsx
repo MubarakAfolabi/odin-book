@@ -1,9 +1,17 @@
 "use client";
 
 import { useCreatePost } from "@/context/PostModalContext";
-import { Bell, House, MessageCircle, Search, User, Users } from "lucide-react";
+import {
+  Bell,
+  House,
+  LogOut,
+  MessageCircle,
+  Search,
+  User,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const nav = [
   {
@@ -41,6 +49,13 @@ const nav = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { open } = useCreatePost();
+  const router = useRouter();
+
+  async function logOut() {
+    await fetch("/api/logout", { method: "POST", credentials: "include" });
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
@@ -84,16 +99,22 @@ export default function Sidebar() {
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background bg-red-100 `}
-        >
-          ID
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div
+            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background bg-red-100 `}
+          >
+            ID
+          </div>
+          <div>
+            <p className="font-bold">Idris Mubarak</p>
+            <p className="text-sm text-muted-foreground">@idris</p>
+          </div>
         </div>
-        <div>
-          <p className="font-bold">Idris Mubarak</p>
-          <p className="text-sm text-muted-foreground">@idris</p>
-        </div>
+
+        <button onClick={logOut} className="cursor-pointer">
+          <LogOut />
+        </button>
       </div>
     </aside>
   );
