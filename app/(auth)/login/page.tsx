@@ -37,7 +37,7 @@ export default function LoginPage() {
       className="flex flex-col gap-8 mx-auto w-full max-w-xl"
       onSubmit={onSubmit}
     >
-      {error && <p>{error}</p>}
+      {error && <p className="text-red-500 text-center">{error}</p>}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="text-lg">

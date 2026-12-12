@@ -1,8 +1,45 @@
+"use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function RegisterPage() {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const form = new FormData(e.currentTarget);
+
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        username: form.get("username"),
+        email: form.get("email"),
+        password: form.get("password"),
+        confirmPassword: form.get("confirmPassword"),
+      }),
+    });
+    const data = await res.json();
+    setLoading(false);
+
+    if (!res.ok || !data.success) return setError(data.message);
+    router.push("/login");
+    router.refresh();
+  }
+
   return (
-    <form className="flex flex-col gap-8 mx-auto w-full max-w-xl">
+    <form
+      className="flex flex-col gap-8 mx-auto w-full max-w-xl"
+      onSubmit={onSubmit}
+    >
+      {error && <p className="text-red-500 text-center">{error}</p>}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <label htmlFor="username" className="text-lg">
@@ -10,6 +47,7 @@ export default function RegisterPage() {
           </label>
           <input
             id="username"
+            name="username"
             type="text"
             aria-label="username"
             className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
@@ -21,6 +59,7 @@ export default function RegisterPage() {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
             aria-label="email"
             className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
@@ -32,6 +71,7 @@ export default function RegisterPage() {
           </label>
           <input
             id="password"
+            name="password"
             type="password"
             aria-label="password"
             className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
@@ -42,7 +82,8 @@ export default function RegisterPage() {
             Confirm Password
           </label>
           <input
-            id="confirm-password"
+            id="confirmPassword"
+            name="confirmPassword"
             type="password"
             aria-label="confirm-password"
             className="p-3 h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
@@ -52,9 +93,10 @@ export default function RegisterPage() {
       <div>
         <button
           type="submit"
+          disabled={loading}
           className="w-full rounded-full bg-primary p-4 text-lg font-bold text-primary-foreground cursor-pointer"
         >
-          Register
+          {loading ? "Signing up..." : "Register"}
         </button>
 
         <div className="text-center text-muted-foreground">
