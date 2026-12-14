@@ -49,7 +49,7 @@ export default async function ProfilePage({
             )}
           </div>
 
-          <p className="my-4">{bio}</p>
+          <p className="my-4">{userProfile?.bio}</p>
 
           <p className="text-sm text-muted-foreground">
             <b className="text-foreground">{userProfile?._count.posts}</b> posts

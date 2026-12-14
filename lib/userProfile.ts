@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export type UserProfile = {
   id: string;
@@ -17,14 +18,14 @@ export type UserProfile = {
   };
 };
 
-export async function getUserProfile(
-  username: string,
-): Promise<UserProfile | null> {
-  const res = await fetch(`${process.env.API_URL}/api/profile/${username}`, {
-    headers: { cookie: (await cookies()).toString() },
-    cache: "no-store",
-  });
+export const getUserProfile = cache(
+  async (username: string): Promise<UserProfile | null> => {
+    const res = await fetch(`${process.env.API_URL}/api/profile/${username}`, {
+      headers: { cookie: (await cookies()).toString() },
+      cache: "no-store",
+    });
 
-  if (!res.ok) return null;
-  return (await res.json()).profile;
-}
+    if (!res.ok) return null;
+    return (await res.json()).profile;
+  },
+);
