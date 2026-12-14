@@ -20,6 +20,8 @@ export default function RegisterPage() {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
+        firstname: form.get("firstname"),
+        lastname: form.get("lastname"),
         username: form.get("username"),
         email: form.get("email"),
         password: form.get("password"),
@@ -41,6 +43,32 @@ export default function RegisterPage() {
     >
       {error && <p className="text-red-500 text-center">{error}</p>}
       <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="">
+            <label htmlFor="firstname" className="text-lg">
+              Firstname
+            </label>
+            <input
+              id="firstname"
+              name="firstname"
+              type="text"
+              aria-label="firstname"
+              className="p-3 h-11 min-w-0 w-full flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+          <div>
+            <label htmlFor="lastname" className="text-lg">
+              Lastname
+            </label>
+            <input
+              id="lastname"
+              name="lastname"
+              type="text"
+              aria-label="lastname"
+              className="p-3 h-11 min-w-0 w-full flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+        </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="username" className="text-lg">
             Username

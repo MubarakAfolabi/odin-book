@@ -1,6 +1,7 @@
 "use client";
 
 import { useCreatePost } from "@/context/PostModalContext";
+import { UserProp } from "@/lib/auth";
 import {
   Bell,
   House,
@@ -13,40 +14,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-const nav = [
-  {
-    href: "/home",
-    icon: House,
-    name: "Home",
-  },
-  {
-    href: "/explore",
-    icon: Search,
-    name: "Explore",
-  },
-  {
-    href: "/activity",
-    icon: Bell,
-    name: "Activity",
-  },
-  {
-    href: "/people",
-    icon: Users,
-    name: "People",
-  },
-  {
-    href: "/chats",
-    icon: MessageCircle,
-    name: "Chats",
-  },
-  {
-    href: "/profile",
-    icon: User,
-    name: "Profile",
-  },
-];
-
-export default function Sidebar() {
+export default function Sidebar({ user }: { user: UserProp }) {
   const pathname = usePathname();
   const { open } = useCreatePost();
   const router = useRouter();
@@ -56,6 +24,39 @@ export default function Sidebar() {
     router.push("/login");
     router.refresh();
   }
+
+  const nav = [
+    {
+      href: "/home",
+      icon: House,
+      name: "Home",
+    },
+    {
+      href: "/explore",
+      icon: Search,
+      name: "Explore",
+    },
+    {
+      href: "/activity",
+      icon: Bell,
+      name: "Activity",
+    },
+    {
+      href: "/people",
+      icon: Users,
+      name: "People",
+    },
+    {
+      href: "/chats",
+      icon: MessageCircle,
+      name: "Chats",
+    },
+    {
+      href: `/profile/${user.username}`,
+      icon: User,
+      name: "Profile",
+    },
+  ];
 
   return (
     <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
@@ -107,8 +108,10 @@ export default function Sidebar() {
             ID
           </div>
           <div>
-            <p className="font-bold">Idris Mubarak</p>
-            <p className="text-sm text-muted-foreground">@idris</p>
+            <p className="font-bold">
+              {user.firstname} {user.lastname}
+            </p>
+            <p className="text-sm text-muted-foreground">@{user.username}</p>
           </div>
         </div>
 

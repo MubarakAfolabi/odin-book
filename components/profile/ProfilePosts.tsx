@@ -12,7 +12,7 @@ export default function ProfilePosts({
   userId,
 }: {
   posts: Post[];
-  userId: string;
+  userId: string | undefined;
 }) {
   const [tab, setTab] = useState<Tab>("Posts");
 

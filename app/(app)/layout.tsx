@@ -1,4 +1,3 @@
-// app/(protected)/layout.tsx
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
@@ -10,23 +9,24 @@ import { PostModalProvider } from "@/context/PostModalContext";
 async function AuthGate({ children }: { children: ReactNode }) {
   const user = await getUser();
   if (!user) redirect("/login");
-  return <>{children}</>;
+
+  return (
+    <ChatProvider>
+      <PostModalProvider>
+        <div className="flex h-dvh overflow-hidden flex-col md:flex-row">
+          <Sidebar user={user} />
+          <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
+          <NavBar user={user} />
+        </div>
+      </PostModalProvider>
+    </ChatProvider>
+  );
 }
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <AuthGate>
-        <ChatProvider>
-          <PostModalProvider>
-            <div className="flex h-dvh overflow-hidden flex-col md:flex-row">
-              <Sidebar />
-              <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
-              <NavBar />
-            </div>
-          </PostModalProvider>
-        </ChatProvider>
-      </AuthGate>
+      <AuthGate>{children}</AuthGate>
     </Suspense>
   );
 }

@@ -1,44 +1,45 @@
 "use client";
 
+import { UserProp } from "@/lib/auth";
 import { Bell, House, MessageCircle, Search, User, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const nav = [
-  {
-    href: "/home",
-    icon: House,
-    name: "Home",
-  },
-  {
-    href: "/explore",
-    icon: Search,
-    name: "Explore",
-  },
-  {
-    href: "/activity",
-    icon: Bell,
-    name: "Activity",
-  },
-  {
-    href: "/people",
-    icon: Users,
-    name: "People",
-  },
-  {
-    href: "/chats",
-    icon: MessageCircle,
-    name: "Chats",
-  },
-  {
-    href: "/profile",
-    icon: User,
-    name: "Profile",
-  },
-];
-
-export default function NavBar() {
+export default function NavBar({ user }: { user: UserProp }) {
   const pathname = usePathname();
+
+  const nav = [
+    {
+      href: "/home",
+      icon: House,
+      name: "Home",
+    },
+    {
+      href: "/explore",
+      icon: Search,
+      name: "Explore",
+    },
+    {
+      href: "/activity",
+      icon: Bell,
+      name: "Activity",
+    },
+    {
+      href: "/people",
+      icon: Users,
+      name: "People",
+    },
+    {
+      href: "/chats",
+      icon: MessageCircle,
+      name: "Chats",
+    },
+    {
+      href: `/profile/${user.username}`,
+      icon: User,
+      name: "Profile",
+    },
+  ];
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 bg-nav">
