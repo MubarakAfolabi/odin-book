@@ -8,20 +8,31 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import { ImagePlus, X } from "lucide-react";
-import { authors } from "@/data/post";
+import { UserProfile } from "@/lib/userProfile";
 
 const MAX = 280;
 
 const PostModalContext = createContext<{ open: () => void } | null>(null);
 
-export function PostModalProvider({ children }: { children: ReactNode }) {
+export function PostModalProvider({
+  userProfile,
+  children,
+}: {
+  userProfile: UserProfile;
+  children: ReactNode;
+}) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [text, setText] = useState("");
   const [link, setLink] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [posting, setPosting] = useState(false);
 
   const preview = fileUrl ?? (link.trim() || null);
   const canPost = text.trim().length > 0 || preview !== null;
@@ -29,27 +40,77 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
   const open = useCallback(() => dialogRef.current?.showModal(), []);
   const close = () => dialogRef.current?.close();
 
-  function reset() {
+  function clearImage() {
     if (fileUrl) URL.revokeObjectURL(fileUrl);
-    setText("");
-    setLink("");
+    setFile(null);
     setFileUrl(null);
+    setLink("");
+  }
+
+  function reset() {
+    clearImage();
+    setText("");
+    setError(null);
   }
 
   function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+
+    if (picked.size > 5 * 1024 * 1024) {
+      setError("Image must be 5 MB or smaller");
+      e.target.value = "";
+      return;
+    }
+
+    setError(null);
     if (fileUrl) URL.revokeObjectURL(fileUrl);
-    setFileUrl(URL.createObjectURL(file));
+    setFile(picked);
+    setFileUrl(URL.createObjectURL(picked));
+    setLink(""); // one image per post: the file wins over a link
     e.target.value = "";
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!canPost) return;
-    // TODO: call your server action here with { text, image }
-    close();
+    if (!canPost || posting) return;
+
+    setError(null);
+    setPosting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("content", text);
+      if (file) formData.append("image", file);
+      else if (link.trim()) formData.append("imageUrl", link.trim());
+
+      const res = await fetch("/api/post", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(
+          data?.errors?.[0]?.message ??
+            data?.message ??
+            "Could not publish your post",
+        );
+        return;
+      }
+
+      close();
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setPosting(false);
+    }
   }
+
+  const initials =
+    `${userProfile.firstname.charAt(0)}${userProfile.lastname.charAt(0)}`.toUpperCase();
 
   return (
     <PostModalContext.Provider value={{ open }}>
@@ -80,10 +141,12 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
           <div className="flex flex-col gap-4 px-5 py-5">
             <div className="flex items-center gap-3">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-background">
-                {authors.idris.initials}
+                {initials}
               </div>
               <div>
-                <p className="font-bold">{authors.idris.name}</p>
+                <p className="font-bold">
+                  {userProfile.firstname} {userProfile.lastname}
+                </p>
                 <p className="text-sm text-muted-foreground">
                   Visible to your followers
                 </p>
@@ -96,7 +159,7 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
               onChange={(e) => setText(e.target.value)}
               maxLength={MAX}
               aria-label="Post text"
-              placeholder="What is on your mind, Idris?"
+              placeholder={`What is on your mind, ${userProfile.firstname}?`}
               className="h-36 w-full resize-none bg-transparent text-xl text-foreground outline-none placeholder:text-muted-foreground"
             />
 
@@ -111,11 +174,7 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="Remove image"
-                  onClick={() => {
-                    if (fileUrl) URL.revokeObjectURL(fileUrl);
-                    setFileUrl(null);
-                    setLink("");
-                  }}
+                  onClick={clearImage}
                   className="absolute top-2 right-2 cursor-pointer rounded-full bg-background/80 p-1.5"
                 >
                   <X size={16} />
@@ -150,11 +209,24 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
             <input
               type="url"
               value={link}
-              onChange={(e) => setLink(e.target.value)}
+              onChange={(e) => {
+                setLink(e.target.value);
+                if (file) {
+                  if (fileUrl) URL.revokeObjectURL(fileUrl);
+                  setFile(null);
+                  setFileUrl(null);
+                }
+              }}
               aria-label="Image link"
               placeholder="Image link (optional)"
               className="h-11 rounded-full bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground"
             />
+
+            {error && (
+              <p role="alert" className="text-sm font-bold text-accent">
+                {error}
+              </p>
+            )}
           </div>
 
           <footer className="flex items-center gap-3 border-t border-border px-5 py-4">
@@ -172,10 +244,10 @@ export function PostModalProvider({ children }: { children: ReactNode }) {
             </button>
             <button
               type="submit"
-              disabled={!canPost}
+              disabled={!canPost || posting}
               className="h-10 cursor-pointer rounded-full bg-primary px-7 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Post
+              {posting ? "Posting..." : "Post"}
             </button>
           </footer>
         </form>

@@ -16,7 +16,7 @@ async function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <ChatProvider>
-      <PostModalProvider>
+      <PostModalProvider userProfile={userProfile}>
         <style>{`:root{--primary:${accent}}`}</style>
 
         <div className="flex h-dvh overflow-hidden flex-col md:flex-row">
