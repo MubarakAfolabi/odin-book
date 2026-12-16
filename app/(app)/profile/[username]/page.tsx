@@ -1,10 +1,8 @@
 import ProfilePosts from "@/components/profile/ProfilePosts";
-import { posts } from "@/data/post";
 import { getUser } from "@/lib/auth";
+import { getUserPosts } from "@/lib/posts";
 import { getUserProfile } from "@/lib/userProfile";
 import Link from "next/link";
-
-const bio = "CS student at UNILAG. Building with Node.js and Prisma.";
 
 export default async function ProfilePage({
   params,
@@ -14,6 +12,14 @@ export default async function ProfilePage({
   const { username } = await params;
   const user = await getUser();
   const userProfile = await getUserProfile(username);
+
+  const [userPosts] = await Promise.all([
+    getUserPosts(username),
+    // getSavedPosts(),
+    // getLikedPosts(),
+  ]);
+
+  console.log(userPosts);
 
   return (
     <div className="mx-auto flex max-w-200 flex-col gap-5 px-4 py-4">
@@ -62,7 +68,11 @@ export default async function ProfilePage({
         </div>
       </section>
 
-      <ProfilePosts posts={posts} userId={userProfile?.id} />
+      <ProfilePosts
+        userPosts={userPosts.posts}
+        savedPosts={[]}
+        likedPosts={[]}
+      />
     </div>
   );
 }

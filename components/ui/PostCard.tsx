@@ -1,17 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { authors, type Post } from "@/data/post";
+import { useRef, useState } from "react";
 import { Bookmark, Flame, Heart, MessageCircle, Smile } from "lucide-react";
 import TimeAgo from "./TimeAgo";
+import type { Post } from "@/lib/posts";
 
 type Reaction = "love" | "fire" | "laugh";
+type Author = Post["author"];
 
 const reactionMap = {
   love: { label: "Love", Icon: Heart, color: "text-accent", filled: true },
   fire: { label: "Fire", Icon: Flame, color: "text-orange", filled: true },
   laugh: { label: "Laugh", Icon: Smile, color: "text-gold", filled: false },
 } as const;
+
+const avatarColors: Record<string, string> = {
+  pink: "bg-pink",
+  gold: "bg-gold",
+  sky: "bg-sky",
+  lavender: "bg-lavender",
+  mint: "bg-mint",
+  lime: "bg-lime",
+};
+
+const colorClass = (color: string) => avatarColors[color] ?? "bg-muted";
+const initialsOf = (a: Author) =>
+  `${a.firstname.charAt(0)}${a.lastname.charAt(0)}`.toUpperCase();
 
 export default function PostCard({ post }: { post: Post }) {
   const [reactions, setReactions] = useState(post.reactions);
@@ -23,48 +37,115 @@ export default function PostCard({ post }: { post: Post }) {
   const [comments, setComments] = useState(post.comments);
   const [commentCount, setCommentCount] = useState(post.commentCount);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
+
+  const reacting = useRef(false);
+  const saving = useRef(false);
 
   const total = reactions.love + reactions.fire + reactions.laugh;
   const current = myReaction ? reactionMap[myReaction] : null;
 
-  function react(type: Reaction) {
-    setReactions((prev) => {
-      const next = { ...prev };
-      if (myReaction) next[myReaction] -= 1;
-      if (myReaction !== type) next[type] += 1;
-      return next;
-    });
-    setMyReaction((prev) => (prev === type ? null : type));
+  async function react(type: Reaction) {
+    if (reacting.current) return;
+    reacting.current = true;
+
+    const prevReactions = reactions;
+    const prevMine = myReaction;
+    const next = prevMine === type ? null : type;
+
+    const updated = { ...reactions };
+    if (prevMine) updated[prevMine] -= 1;
+    if (next) updated[next] += 1;
+    setReactions(updated);
+    setMyReaction(next);
+
+    try {
+      const res = await fetch(`/api/posts/${post.id}/reaction`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ type: next }), // null removes the reaction
+      });
+      if (!res.ok) throw new Error();
+    } catch {
+      setReactions(prevReactions);
+      setMyReaction(prevMine);
+    } finally {
+      reacting.current = false;
+    }
   }
 
-  function addComment(e: React.FormEvent) {
+  async function toggleSave() {
+    if (saving.current) return;
+    saving.current = true;
+
+    const prev = saved;
+    setSaved(!prev);
+
+    try {
+      const res = await fetch(`/api/posts/${post.id}/bookmark`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setSaved(data.saved);
+    } catch {
+      setSaved(prev);
+    } finally {
+      saving.current = false;
+    }
+  }
+
+  async function addComment(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text) return;
+    if (!text || sending) return;
 
-    setComments((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        author: authors.idris,
-        content: text,
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-    setCommentCount((n) => n + 1);
-    setDraft("");
+    setSending(true);
+    setCommentError(null);
+
+    try {
+      const res = await fetch(`/api/posts/${post.id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ content: text }),
+      });
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        setCommentError(
+          data?.errors?.[0]?.message ??
+            data?.message ??
+            "Could not send your comment",
+        );
+        return;
+      }
+
+      setComments((prev) => [...prev, data.comment]);
+      setCommentCount((n) => n + 1);
+      setDraft("");
+    } catch {
+      setCommentError("Network error. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-card px-5 py-4">
       <div className="flex items-center gap-3">
         <div
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${post.author.color}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${colorClass(post.author.color)}`}
         >
-          {post.author.initials}
+          {initialsOf(post.author)}
         </div>
         <div>
-          <p className="font-bold">{post.author.name}</p>
+          <p className="font-bold">
+            {post.author.firstname} {post.author.lastname}
+          </p>
           <TimeAgo
             date={post.createdAt}
             className="text-sm text-muted-foreground"
@@ -72,7 +153,16 @@ export default function PostCard({ post }: { post: Post }) {
         </div>
       </div>
 
-      <p>{post.content}</p>
+      {post.content && <p>{post.content}</p>}
+
+      {post.image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={post.image}
+          alt=""
+          className="max-h-96 w-full rounded-lg object-cover"
+        />
+      )}
 
       <p className="text-sm text-muted-foreground">
         {total} reactions &#183; {commentCount} comments
@@ -146,7 +236,7 @@ export default function PostCard({ post }: { post: Post }) {
           type="button"
           aria-label="Save post"
           aria-pressed={saved}
-          onClick={() => setSaved((v) => !v)}
+          onClick={toggleSave}
           className={`h-10 cursor-pointer gap-2 ${
             saved ? "text-primary" : "text-muted-foreground"
           }`}
@@ -160,12 +250,14 @@ export default function PostCard({ post }: { post: Post }) {
           {comments.map((c) => (
             <div key={c.id} className="flex gap-2.5">
               <div
-                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-background ${c.author.color}`}
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-background ${colorClass(c.author.color)}`}
               >
-                {c.author.initials}
+                {initialsOf(c.author)}
               </div>
               <div className="rounded-lg bg-muted px-3.5 py-2 text-sm">
-                <p className="font-bold">{c.author.name}</p>
+                <p className="font-bold">
+                  {c.author.firstname} {c.author.lastname}
+                </p>
                 <p>{c.content}</p>
               </div>
             </div>
@@ -176,18 +268,25 @@ export default function PostCard({ post }: { post: Post }) {
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              maxLength={280}
               aria-label="Write a comment"
               placeholder="Write a comment"
               className="h-10 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground"
             />
             <button
               type="submit"
-              disabled={!draft.trim()}
+              disabled={!draft.trim() || sending}
               className="h-10 cursor-pointer rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Send
+              {sending ? "..." : "Send"}
             </button>
           </form>
+
+          {commentError && (
+            <p role="alert" className="text-sm font-bold text-accent">
+              {commentError}
+            </p>
+          )}
         </div>
       )}
     </div>

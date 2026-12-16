@@ -11,11 +11,11 @@ export default function Home() {
         <h1 className="text-3xl mb-2">Home</h1>
         <CreatePost />
 
-        <div className="space-y-4">
+        {/* <div className="space-y-4">
           {posts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
-        </div>
+        </div> */}
       </section>
 
       <aside className="hidden lg:flex flex-col gap-4 shrink-0">
