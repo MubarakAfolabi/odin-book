@@ -53,5 +53,5 @@ export const getUserPosts = (username: string) =>
   fetchPage(`/api/${username}/posts`);
 
 export const getSavedPosts = () => fetchPage("/api/posts/saved");
-
 export const getLikedPosts = () => fetchPage("/api/posts/liked");
+export const getFeed = () => fetchPage("/api/posts/feed");
