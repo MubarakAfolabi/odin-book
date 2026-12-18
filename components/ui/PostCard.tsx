@@ -36,6 +36,9 @@ export default function PostCard({ post }: { post: Post }) {
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState(post.comments);
   const [commentCount, setCommentCount] = useState(post.commentCount);
+  const [loadedAll, setLoadedAll] = useState(false);
+  const [loadingComments, setLoadingComments] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
@@ -134,6 +137,32 @@ export default function PostCard({ post }: { post: Post }) {
     }
   }
 
+  async function toggleComments() {
+    const opening = !showComments;
+    setShowComments(opening);
+
+    if (!opening || loadedAll || loadingComments) return;
+
+    setLoadingComments(true);
+    setLoadError(null);
+
+    try {
+      const res = await fetch(`/api/posts/${post.id}/comments`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error();
+
+      const data = await res.json();
+      setComments(data.comments);
+      setCommentCount(data.comments.length);
+      setLoadedAll(true);
+    } catch {
+      setLoadError("Could not load comments. Close and open to try again.");
+    } finally {
+      setLoadingComments(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-card px-5 py-4">
       <div className="flex items-center gap-3">
@@ -226,7 +255,7 @@ export default function PostCard({ post }: { post: Post }) {
         <button
           type="button"
           aria-expanded={showComments}
-          onClick={() => setShowComments((v) => !v)}
+          onClick={toggleComments}
           className="flex h-10 cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-muted-foreground"
         >
           <MessageCircle size={20} /> Comment
@@ -247,6 +276,14 @@ export default function PostCard({ post }: { post: Post }) {
 
       {showComments && (
         <div className="flex flex-col gap-3">
+          {loadingComments && (
+            <p className="text-sm text-muted-foreground">Loading comments...</p>
+          )}
+          {loadError && (
+            <p role="alert" className="text-sm font-bold text-accent">
+              {loadError}
+            </p>
+          )}
           {comments.map((c) => (
             <div key={c.id} className="flex gap-2.5">
               <div
