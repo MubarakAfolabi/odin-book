@@ -6,10 +6,17 @@ import Sidebar from "@/components/layout/Sidebar";
 import { ChatProvider } from "@/context/ChatContext";
 import { PostModalProvider } from "@/context/PostModalContext";
 import { getUserProfile } from "@/lib/userProfile";
+import { getUnreadCount } from "@/lib/notifications";
+import { getFollowRequests } from "@/lib/people";
 
 async function AuthGate({ children }: { children: ReactNode }) {
   const user = await getUser();
   const userProfile = await getUserProfile(user?.username);
+
+  const [requests, unread] = await Promise.all([
+    getFollowRequests(),
+    getUnreadCount(),
+  ]);
 
   if (!user) redirect("/login");
   const accent = userProfile?.accent ?? "#A78BFA";
@@ -20,7 +27,7 @@ async function AuthGate({ children }: { children: ReactNode }) {
         <style>{`:root{--primary:${accent}}`}</style>
 
         <div className="flex h-dvh overflow-hidden flex-col md:flex-row">
-          <Sidebar user={user} />
+          <Sidebar user={user} badge={requests.length + unread} />
           <main className="flex-1 min-w-0 overflow-y-auto">{children}</main>
           <NavBar user={user} />
         </div>

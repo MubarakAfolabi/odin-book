@@ -14,7 +14,23 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-export default function Sidebar({ user }: { user: UserProp }) {
+// Full class names, so Tailwind can find them
+const avatarColors: Record<string, string> = {
+  pink: "bg-pink",
+  gold: "bg-gold",
+  sky: "bg-sky",
+  lavender: "bg-lavender",
+  mint: "bg-mint",
+  lime: "bg-lime",
+};
+
+export default function Sidebar({
+  user,
+  badge = 0,
+}: {
+  user: UserProp;
+  badge?: number;
+}) {
   const pathname = usePathname();
   const { open } = useCreatePost();
   const router = useRouter();
@@ -26,64 +42,57 @@ export default function Sidebar({ user }: { user: UserProp }) {
   }
 
   const nav = [
-    {
-      href: "/home",
-      icon: House,
-      name: "Home",
-    },
-    {
-      href: "/explore",
-      icon: Search,
-      name: "Explore",
-    },
-    {
-      href: "/activity",
-      icon: Bell,
-      name: "Activity",
-    },
-    {
-      href: "/people",
-      icon: Users,
-      name: "People",
-    },
-    {
-      href: "/chats",
-      icon: MessageCircle,
-      name: "Chats",
-    },
-    {
-      href: `/profile/${user.username}`,
-      icon: User,
-      name: "Profile",
-    },
+    { href: "/home", icon: House, name: "Home" },
+    { href: "/explore", icon: Search, name: "Explore" },
+    { href: "/activity", icon: Bell, name: "Activity" },
+    { href: "/people", icon: Users, name: "People" },
+    { href: "/chats", icon: MessageCircle, name: "Chats" },
+    { href: `/profile/${user.username}`, icon: User, name: "Profile" },
   ];
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const initials =
+    `${user.firstname.charAt(0)}${user.lastname.charAt(0)}`.toUpperCase();
 
   return (
     <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
-      <div className="flex items-center gap-2">
+      <Link href="/home" className="flex items-center gap-2">
         <div className="font-heading font-bold text-2xl bg-primary text-background h-8 w-8 flex items-center justify-center rounded-md">
           O
         </div>
-        <h1 className="text-2xl shrink-0">Odin Book</h1>
-      </div>
+        <span className="font-heading text-2xl font-extrabold shrink-0">
+          Odin Book
+        </span>
+      </Link>
 
       <div className="flex-1 flex flex-col gap-6">
-        <nav>
+        <nav aria-label="Main">
           <ul className="flex flex-col gap-4">
-            {nav.map((route, index) => {
+            {nav.map((route) => {
               const Icon = route.icon;
+              const active = isActive(route.href);
               return (
-                <li key={index}>
+                <li key={route.href}>
                   <Link
                     href={route.href}
-                    className={` ${pathname.includes(route.href) ? "bg-surface-3 text-primary" : "hover:bg-surface-3/50"} rounded-md py-2 px-3 text-muted-foreground flex items-center gap-4`}
+                    aria-current={active ? "page" : undefined}
+                    className={` ${active ? "bg-surface-3 text-primary" : "hover:bg-surface-3/50"} rounded-md py-2 px-3 text-muted-foreground flex items-center gap-4`}
                   >
                     <Icon size={22} />
-                    <p
-                      className={`${pathname.includes(route.href) ? "text-foreground" : ""}`}
-                    >
+                    <p className={`${active ? "text-foreground" : ""}`}>
                       {route.name}
                     </p>
+
+                    {route.name === "Activity" && badge > 0 && (
+                      <span
+                        aria-label={`${badge} new`}
+                        className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground"
+                      >
+                        {badge}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
@@ -103,9 +112,9 @@ export default function Sidebar({ user }: { user: UserProp }) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div
-            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background bg-red-100 `}
+            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[user.color] ?? "bg-lime"}`}
           >
-            ID
+            {initials}
           </div>
           <div>
             <p className="font-bold">
@@ -115,7 +124,12 @@ export default function Sidebar({ user }: { user: UserProp }) {
           </div>
         </div>
 
-        <button onClick={logOut} className="cursor-pointer">
+        <button
+          type="button"
+          onClick={logOut}
+          aria-label="Log out"
+          className="cursor-pointer"
+        >
           <LogOut />
         </button>
       </div>

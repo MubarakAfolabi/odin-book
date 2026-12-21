@@ -1,28 +1,60 @@
 "use client";
 
-import { useState } from "react";
-import {
-  activities,
-  activityText,
-  filters,
-  type Activity,
-} from "@/data/activity";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import TimeAgo from "@/components/ui/TimeAgo";
+import { markAllRead } from "@/lib/notificationActions";
+import type { NotificationItem } from "@/lib/notifications";
 
-// Follow requests are real now and live in <FollowRequests />, so skip the fake one
-const items = activities.filter((a) => a.type !== "follow_request");
+const filters = [
+  { label: "All", types: null },
+  { label: "Reactions", types: ["REACTION"] },
+  { label: "Comments", types: ["COMMENT"] },
+  { label: "Follows", types: ["FOLLOW_ACCEPTED"] },
+] as const;
 
-export default function ActivityList() {
-  const [selected, setSelected] = useState<string>("All");
+// Full class names, so Tailwind can find them
+const avatarColors: Record<string, string> = {
+  pink: "bg-pink",
+  gold: "bg-gold",
+  sky: "bg-sky",
+  lavender: "bg-lavender",
+  mint: "bg-mint",
+  lime: "bg-lime",
+};
+
+function describe(n: NotificationItem) {
+  if (n.type === "COMMENT") return "commented on your post";
+  if (n.type === "FOLLOW_ACCEPTED") return "accepted your follow request";
+  if (n.reaction === "FIRE") return "reacted with fire to your post";
+  if (n.reaction === "LAUGH") return "laughed at your post";
+  return "loved your post";
+}
+
+export default function ActivityList({
+  initial,
+}: {
+  initial: NotificationItem[];
+}) {
+  const router = useRouter();
+  const [selected, setSelected] = useState("All");
+
+  // Mark everything as read once the page is open. The list on screen keeps
+  // its "New" section for this visit, and the badge updates after the refresh.
+  useEffect(() => {
+    if (!initial.some((n) => !n.read)) return;
+    markAllRead().then((ok) => ok && router.refresh());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filter = filters.find((f) => f.label === selected) ?? filters[0];
 
-  const visible = items.filter(
-    (a) =>
-      !filter.types || (filter.types as readonly string[]).includes(a.type),
+  const visible = initial.filter(
+    (n) =>
+      !filter.types || (filter.types as readonly string[]).includes(n.type),
   );
-  const newItems = visible.filter((a) => !a.read);
-  const earlier = visible.filter((a) => a.read);
+  const newItems = visible.filter((n) => !n.read);
+  const earlier = visible.filter((n) => n.read);
 
   return (
     <>
@@ -53,7 +85,13 @@ export default function ActivityList() {
   );
 }
 
-function Section({ title, items }: { title: string; items: Activity[] }) {
+function Section({
+  title,
+  items,
+}: {
+  title: string;
+  items: NotificationItem[];
+}) {
   if (items.length === 0) return null;
 
   return (
@@ -63,35 +101,38 @@ function Section({ title, items }: { title: string; items: Activity[] }) {
       </h2>
 
       <ul className="overflow-hidden rounded-lg border border-border bg-card">
-        {items.map((a) => (
+        {items.map((n) => (
           <li
-            key={a.id}
+            key={n.id}
             className={`flex items-center gap-4 border-b border-border px-5 py-4 last:border-b-0 ${
-              a.read ? "" : "bg-surface-3/50"
+              n.read ? "" : "bg-surface-3/50"
             }`}
           >
             <div
-              className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${a.actor.color}`}
+              className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[n.actor.color] ?? "bg-muted"}`}
             >
-              {a.actor.initials}
+              {`${n.actor.firstname.charAt(0)}${n.actor.lastname.charAt(0)}`.toUpperCase()}
             </div>
 
             <div className="min-w-0 flex-1">
               <p>
-                <b>{a.actor.name}</b> {activityText[a.type]}
+                <b>
+                  {n.actor.firstname} {n.actor.lastname}
+                </b>{" "}
+                {describe(n)}
               </p>
-              {a.preview && (
+              {n.preview && (
                 <p className="truncate text-sm text-muted-foreground">
-                  {a.preview}
+                  {n.preview}
                 </p>
               )}
               <TimeAgo
-                date={a.createdAt}
+                date={n.createdAt}
                 className="text-sm text-muted-foreground"
               />
             </div>
 
-            {!a.read && (
+            {!n.read && (
               <span
                 role="img"
                 aria-label="Unread"
