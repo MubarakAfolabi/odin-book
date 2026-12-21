@@ -2,10 +2,16 @@ import CreatePost from "@/components/home/CreatePost";
 import FollowRequest from "@/components/home/FollowRequest";
 import WhoToFollow from "@/components/home/WhoToFollow";
 import PostCard from "@/components/ui/PostCard";
+import { getFollowRequests, getPeople } from "@/lib/people";
 import { getFeed } from "@/lib/posts";
 
 export default async function Home() {
   const feed = await getFeed();
+
+  const [requests, suggestions] = await Promise.all([
+    getFollowRequests(),
+    getPeople(),
+  ]);
 
   return (
     <div className="flex gap-10 mx-auto max-w-300 py-4 px-4">
@@ -21,8 +27,8 @@ export default async function Home() {
       </section>
 
       <aside className="hidden lg:flex flex-col gap-4 shrink-0">
-        <FollowRequest />
-        <WhoToFollow />
+        <FollowRequest initial={requests} />
+        <WhoToFollow initial={suggestions} />
       </aside>
     </div>
   );
