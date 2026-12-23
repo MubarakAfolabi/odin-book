@@ -1,5 +1,6 @@
 "use client";
 
+import { useChat } from "@/context/ChatContext";
 import { useCreatePost } from "@/context/PostModalContext";
 import { UserProp } from "@/lib/auth";
 import {
@@ -33,6 +34,7 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const { open } = useCreatePost();
+  const { unreadTotal } = useChat();
   const router = useRouter();
 
   async function logOut() {
@@ -49,6 +51,12 @@ export default function Sidebar({
     { href: "/chats", icon: MessageCircle, name: "Chats" },
     { href: `/profile/${user.username}`, icon: User, name: "Profile" },
   ];
+
+  // the number shown next to each link, if any
+  const counts: Record<string, number> = {
+    Activity: badge,
+    Chats: unreadTotal,
+  };
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
@@ -73,6 +81,7 @@ export default function Sidebar({
             {nav.map((route) => {
               const Icon = route.icon;
               const active = isActive(route.href);
+              const count = counts[route.name] ?? 0;
               return (
                 <li key={route.href}>
                   <Link
@@ -85,12 +94,12 @@ export default function Sidebar({
                       {route.name}
                     </p>
 
-                    {route.name === "Activity" && badge > 0 && (
+                    {count > 0 && (
                       <span
-                        aria-label={`${badge} new`}
+                        aria-label={`${count} new`}
                         className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground"
                       >
-                        {badge}
+                        {count}
                       </span>
                     )}
                   </Link>

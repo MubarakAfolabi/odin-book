@@ -1,19 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import TimeAgo from "@/components/ui/TimeAgo";
 import { useChat } from "@/context/ChatContext";
+import { avatarColors, initialsOf } from "@/lib/chat";
+import NewChat from "./NewChat";
 
 export default function ConversationList() {
-  const { conversations, active, openChat } = useChat();
+  const { conversations, active, openChat, loading } = useChat();
   const [query, setQuery] = useState("");
 
   const shown = conversations.filter((c) =>
-    c.participant.name.toLowerCase().includes(query.trim().toLowerCase()),
+    `${c.participant.firstname} ${c.participant.lastname}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
   );
 
   return (
     <>
-      <div className="flex flex-col gap-3 px-5 py-4">
+      <div className="flex flex-col gap-3 px-5 pt-6 pb-3">
         <h1 className="text-2xl">Messages</h1>
         <input
           type="search"
@@ -26,15 +31,18 @@ export default function ConversationList() {
       </div>
 
       <ul className="flex-1 overflow-y-auto px-2 pb-2">
-        {shown.length === 0 && (
-          <li className="py-8 text-center text-sm text-muted-foreground">
-            No chats found.
+        {!loading && shown.length === 0 && (
+          <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+            {conversations.length === 0
+              ? "No chats yet. Open someone's profile and tap Message."
+              : "No chats found."}
           </li>
         )}
 
         {shown.map((c) => {
-          const last = c.messages.at(-1);
           const isActive = active?.id === c.id;
+          const last = c.lastMessage;
+          const fromMe = last && last.senderId !== c.participant.id;
 
           return (
             <li key={c.id}>
@@ -47,35 +55,39 @@ export default function ConversationList() {
                 }`}
               >
                 <div
-                  className={`relative flex size-12 shrink-0 items-center justify-center rounded-full font-bold text-background ${c.participant.color}`}
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-full font-bold text-background ${avatarColors[c.participant.color] ?? "bg-muted"}`}
                 >
-                  {c.participant.initials}
-                  {c.online && (
-                    <span
-                      aria-label="Online"
-                      className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-online"
-                    />
-                  )}
+                  {initialsOf(c.participant)}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <p className={c.unread > 0 ? "font-extrabold" : "font-bold"}>
-                    {c.participant.name}
+                    {c.participant.firstname} {c.participant.lastname}
                   </p>
                   <p
                     className={`truncate text-sm ${
                       c.unread > 0 ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
-                    {last?.content}
+                    {last
+                      ? `${fromMe ? "You: " : ""}${last.content}`
+                      : "No messages yet"}
                   </p>
                 </div>
 
-                {c.unread > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">
-                    {c.unread}
-                  </span>
-                )}
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  {last && (
+                    <TimeAgo
+                      date={last.createdAt}
+                      className="text-xs text-muted-foreground"
+                    />
+                  )}
+                  {c.unread > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">
+                      {c.unread}
+                    </span>
+                  )}
+                </div>
               </button>
             </li>
           );

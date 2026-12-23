@@ -1,4 +1,5 @@
 import type { Person } from "@/lib/people";
+import Link from "next/link";
 
 const avatarColors: Record<string, string> = {
   pink: "bg-pink",
@@ -44,14 +45,19 @@ export default function PersonCard({
 
   return (
     <div className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card p-6 text-center">
-      <div
-        className={`mb-2 flex size-20 items-center justify-center rounded-full text-2xl font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
+      <Link
+        href={`/profile/${person.username}`}
+        className="flex flex-col items-center gap-1"
       >
-        {initials}
-      </div>
+        <div
+          className={`mb-2 flex size-20 items-center justify-center rounded-full text-2xl font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
+        >
+          {initials}
+        </div>
 
-      <h2 className="text-lg">{fullName}</h2>
-      <p className="mb-3 text-sm text-muted-foreground">@{person.username}</p>
+        <h2 className="text-lg">{fullName}</h2>
+        <p className="mb-3 text-sm text-muted-foreground">@{person.username}</p>
+      </Link>
 
       {wantsToFollowYou ? (
         <>

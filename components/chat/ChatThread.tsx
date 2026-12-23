@@ -3,20 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import { useChat } from "@/context/ChatContext";
-import { authors } from "@/data/post";
+import { avatarColors, initialsOf } from "@/lib/chat";
 
 export default function ChatThread() {
-  const { active, closeChat, sendMessage } = useChat();
+  const { active, messages, error, closeChat, sendMessage } = useChat();
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  // Scroll to the newest message when the chat opens or one arrives
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [active?.id, active?.messages.length]);
+  }, [active?.id, messages.length]);
 
   if (!active) return null;
+  const person = active.participant;
 
-  function submit(e: React.FormEvent) {
+  function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     sendMessage(draft);
     setDraft("");
@@ -35,30 +37,33 @@ export default function ChatThread() {
         </button>
 
         <div
-          className={`relative flex size-11 shrink-0 items-center justify-center rounded-full font-bold text-background ${active.participant.color}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
         >
-          {active.participant.initials}
-          {active.online && (
-            <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-online" />
-          )}
+          {initialsOf(person)}
         </div>
 
         <div>
-          <p className="font-bold">{active.participant.name}</p>
-          <p className="text-sm text-muted-foreground">
-            {active.online ? "Active now" : "Offline"}
+          <p className="font-bold">
+            {person.firstname} {person.lastname}
           </p>
+          <p className="text-sm text-muted-foreground">@{person.username}</p>
         </div>
       </header>
 
       <div className="flex flex-1 flex-col overflow-y-auto p-4 md:p-6">
         <div className="mt-auto flex flex-col gap-1">
-          {active.messages.map((m) => {
-            const mine = m.senderId === authors.idris.id;
+          {messages.length === 0 && (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Say hi to {person.firstname}.
+            </p>
+          )}
+
+          {messages.map((m) => {
+            const mine = m.senderId !== person.id;
             return (
               <p
                 key={m.id}
-                className={`max-w-[80%] rounded-2xl px-4 py-2 md:max-w-[62%] ${
+                className={`max-w-[80%] break-words rounded-2xl px-4 py-2 md:max-w-[62%] ${
                   mine
                     ? "self-end bg-primary text-primary-foreground"
                     : "self-start bg-muted"
@@ -72,6 +77,12 @@ export default function ChatThread() {
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="px-4 pb-2 text-sm font-bold text-accent">
+          {error}
+        </p>
+      )}
+
       <form
         onSubmit={submit}
         className="flex items-center gap-2 border-t border-border p-4"
@@ -79,6 +90,7 @@ export default function ChatThread() {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          maxLength={1000}
           aria-label="Write a message"
           placeholder="Write a message"
           className="h-11 min-w-0 flex-1 rounded-full bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground"

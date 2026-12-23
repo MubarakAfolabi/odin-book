@@ -1,4 +1,5 @@
 import ProfilePosts from "@/components/profile/ProfilePosts";
+import MessageButton from "@/components/ui/MessageButton";
 import { getUser } from "@/lib/auth";
 import { getLikedPosts, getSavedPosts, getUserPosts } from "@/lib/posts";
 import { getUserProfile } from "@/lib/userProfile";
@@ -43,13 +44,15 @@ export default async function ProfilePage({
               </p>
             </div>
 
-            {user?.id === userProfile?.id && (
+            {user?.id === userProfile?.id ? (
               <Link
                 href={`/profile/${username}/edit`}
                 className="flex items-center justify-center h-10 cursor-pointer rounded-full bg-muted px-4 text-sm font-bold"
               >
                 Edit profile
               </Link>
+            ) : (
+              <MessageButton userId={userProfile?.id} />
             )}
           </div>
 
