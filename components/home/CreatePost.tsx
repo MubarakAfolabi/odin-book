@@ -7,16 +7,12 @@ export default function CreatePost() {
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-background">
-        ID
-      </div>
-
       <input
         type="text"
         name="content"
         onClick={open}
         aria-label="Post text"
-        placeholder="What's on your mind, Idris?"
+        placeholder="What's on your mind?"
         className="h-11 min-w-0 flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
       />
 

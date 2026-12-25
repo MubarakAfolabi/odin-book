@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Bookmark, Flame, Heart, MessageCircle, Smile } from "lucide-react";
 import TimeAgo from "./TimeAgo";
 import type { Post } from "@/lib/posts";
+import Link from "next/link";
 
 type Reaction = "love" | "fire" | "laugh";
 type Author = Post["author"];
@@ -166,15 +167,16 @@ export default function PostCard({ post }: { post: Post }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-card px-5 py-4">
       <div className="flex items-center gap-3">
-        <div
+        <Link
+          href={`/profile/${post.author.username}`}
           className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${colorClass(post.author.color)}`}
         >
           {initialsOf(post.author)}
-        </div>
-        <div>
-          <p className="font-bold">
+        </Link>
+        <div className="flex flex-col">
+          <Link href={`/profile/${post.author.username}`} className="font-bold">
             {post.author.firstname} {post.author.lastname}
-          </p>
+          </Link>
           <TimeAgo
             date={post.createdAt}
             className="text-sm text-muted-foreground"
