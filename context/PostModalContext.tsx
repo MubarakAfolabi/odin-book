@@ -147,9 +147,6 @@ export function PostModalProvider({
                 <p className="font-bold">
                   {userProfile.firstname} {userProfile.lastname}
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  Visible to your followers
-                </p>
               </div>
             </div>
 
