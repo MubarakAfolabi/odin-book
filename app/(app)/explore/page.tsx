@@ -1,45 +1,35 @@
-"use client";
+import ExploreClient from "@/components/explore/ExploreClient";
+import WhoToFollow from "@/components/home/WhoToFollow";
+import {
+  getPopularPeople,
+  getTrendingPosts,
+  getTrendingTags,
+} from "@/lib/explore";
 
-import PopularPeople from "@/components/explore/PopularPeople";
-import TrendingTags from "@/components/explore/TrendingTags";
-import { useState } from "react";
+export default async function ExplorePage() {
+  const [page, tags, people] = await Promise.all([
+    getTrendingPosts(),
+    getTrendingTags(),
+    getPopularPeople(),
+  ]);
 
-export default function ExplorePage() {
-  const [tags, selectedTags] = useState("Trending");
-
-  const tagArr = ["Trending", "Latest", "People"];
+  const suggestions = people
+    .filter((p) => p.status === "none" && p.followsYou !== "requested")
+    .slice(0, 3);
 
   return (
-    <div className="flex gap-10 mx-auto max-w-300 py-4 px-4">
-      <section className="flex-1 min-w-0 flex flex-col gap-4">
-        <h1 className="text-3xl mb-2">Explore</h1>
+    <div className="mx-auto flex max-w-300 gap-6 px-4 py-4">
+      <div className="min-w-0 flex-1">
+        <ExploreClient initialPosts={page.posts} tags={tags} />
+      </div>
 
-        <form>
-          <input
-            type="text"
-            name="content"
-            aria-label="Post text"
-            placeholder="Search posts, people and #tags"
-            className="h-11 w-full flex-1 rounded-full bg-muted px-4.5 text-sm text-foreground placeholder:text-muted-foreground"
+      <aside className="hidden w-75 shrink-0 lg:block">
+        <div className="sticky top-4">
+          <WhoToFollow
+            key={suggestions.map((p) => p.id).join(",")}
+            initial={suggestions}
           />
-        </form>
-
-        <ul className="flex items-center gap-4">
-          {tagArr.map((tag, index) => (
-            <li
-              key={index}
-              className={`${tags === tag ? "bg-primary text-background" : "bg-muted text-muted-foreground "} text-sm font-bold w-fit p-2 px-4 rounded-full cursor-pointer`}
-              onClick={() => selectedTags(tag)}
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
-        <TrendingTags />
-      </section>
-
-      <aside className="hidden lg:block shrink-0">
-        <PopularPeople />
+        </div>
       </aside>
     </div>
   );
