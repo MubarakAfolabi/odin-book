@@ -50,7 +50,7 @@ async function fetchPage(path: string): Promise<Page> {
 }
 
 export const getUserPosts = (username: string) =>
-  fetchPage(`/api/${username}/posts`);
+  fetchPage(`/api/profile/${username}/posts`);
 
 export const getSavedPosts = () => fetchPage("/api/posts/saved");
 export const getLikedPosts = () => fetchPage("/api/posts/liked");

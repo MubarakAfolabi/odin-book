@@ -4,6 +4,7 @@ import { getUser } from "@/lib/auth";
 import { getLikedPosts, getSavedPosts, getUserPosts } from "@/lib/posts";
 import { getUserProfile } from "@/lib/userProfile";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export default async function ProfilePage({
   params,
@@ -13,6 +14,7 @@ export default async function ProfilePage({
   const { username } = await params;
   const user = await getUser();
   const userProfile = await getUserProfile(username);
+  if (!userProfile) notFound();
 
   const [userPosts, savedPosts, likedPosts] = await Promise.all([
     getUserPosts(username),

@@ -4,7 +4,6 @@ import { useState } from "react";
 import TimeAgo from "@/components/ui/TimeAgo";
 import { useChat } from "@/context/ChatContext";
 import { avatarColors, initialsOf } from "@/lib/chat";
-import NewChat from "./NewChat";
 
 export default function ConversationList() {
   const { conversations, active, openChat, loading } = useChat();

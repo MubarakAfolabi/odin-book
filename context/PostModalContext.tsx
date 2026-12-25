@@ -82,7 +82,7 @@ export function PostModalProvider({
       const formData = new FormData();
       formData.append("content", text);
       if (file) formData.append("image", file);
-      else if (link.trim()) formData.append("imageUrl", link.trim());
+      else if (link.trim()) formData.append("image", link.trim());
 
       const res = await fetch("/api/post", {
         method: "POST",

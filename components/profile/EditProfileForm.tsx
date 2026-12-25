@@ -63,7 +63,7 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        setError(data?.errors?.[0]?.message ?? "Could not save your changes");
+        setError(data?.message ?? "Could not save your changes");
         return;
       }
 
@@ -112,7 +112,7 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
                     id="firstname"
                     value={firstname}
                     onChange={(e) => setFirstName(e.target.value)}
-                    maxLength={50}
+                    maxLength={30}
                     className={inputClass}
                   />
                 </div>
@@ -127,7 +127,7 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
                     id="lastName"
                     value={lastname}
                     onChange={(e) => setLastName(e.target.value)}
-                    maxLength={50}
+                    maxLength={30}
                     className={inputClass}
                   />
                 </div>

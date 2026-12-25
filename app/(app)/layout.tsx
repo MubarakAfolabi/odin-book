@@ -11,15 +11,16 @@ import { getFollowRequests } from "@/lib/people";
 
 async function AuthGate({ children }: { children: ReactNode }) {
   const user = await getUser();
-  const userProfile = await getUserProfile(user?.username);
+  if (!user) redirect("/login");
+  const userProfile = await getUserProfile(user.username);
+  if (!userProfile) redirect("/login");
 
   const [requests, unread] = await Promise.all([
     getFollowRequests(),
     getUnreadCount(),
   ]);
 
-  if (!user) redirect("/login");
-  const accent = userProfile?.accent ?? "#A78BFA";
+  const accent = userProfile.accent ?? "#A78BFA";
 
   return (
     <ChatProvider>
