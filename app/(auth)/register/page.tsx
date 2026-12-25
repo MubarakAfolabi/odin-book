@@ -13,27 +13,33 @@ export default function RegisterPage() {
     setError("");
     setLoading(true);
 
-    const form = new FormData(e.currentTarget);
+    try {
+      const form = new FormData(e.currentTarget);
 
-    const res = await fetch("/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        firstname: form.get("firstname"),
-        lastname: form.get("lastname"),
-        username: form.get("username"),
-        email: form.get("email"),
-        password: form.get("password"),
-        confirmPassword: form.get("confirmPassword"),
-      }),
-    });
-    const data = await res.json();
-    setLoading(false);
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          firstname: form.get("firstname"),
+          lastname: form.get("lastname"),
+          username: form.get("username"),
+          email: form.get("email"),
+          password: form.get("password"),
+          confirmPassword: form.get("confirmPassword"),
+        }),
+      });
+      const data = await res.json();
+      setLoading(false);
 
-    if (!res.ok || !data.success) return setError(data.message);
-    router.push("/login");
-    router.refresh();
+      if (!res.ok || !data.success) return setError(data.message);
+      router.push("/login");
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
