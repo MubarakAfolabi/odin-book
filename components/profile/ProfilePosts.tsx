@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PostCard from "../ui/PostCard";
+import { PostCardSkeleton } from "@/components/ui/skeletons";
 import type { Post } from "@/lib/posts";
 
 const PAGE_SIZE = 10; // must match LIMIT in postQueries.js
@@ -54,7 +55,7 @@ export default function ProfilePosts({
   };
 
   async function loadMore() {
-    const current = tab; // the user may switch tabs while this loads
+    const current = tab;
     const endpoint = endpoints[current];
     const cursor = shown.at(-1)?.id;
 
@@ -116,20 +117,26 @@ export default function ProfilePosts({
           shown.map((post) => <PostCard key={post.id} post={post} />)
         )}
 
+        {loading && (
+          <div role="status" aria-busy="true">
+            <span className="sr-only">Loading more posts</span>
+            <PostCardSkeleton />
+          </div>
+        )}
+
         {error && (
           <p role="alert" className="text-center text-sm font-bold text-accent">
             {error}
           </p>
         )}
 
-        {hasMore[tab] && (
+        {hasMore[tab] && !loading && (
           <button
             type="button"
             onClick={loadMore}
-            disabled={loading}
-            className="mx-auto h-10 cursor-pointer rounded-full bg-muted px-6 text-sm font-bold text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="mx-auto h-10 cursor-pointer rounded-full bg-muted px-6 text-sm font-bold text-foreground"
           >
-            {loading ? "Loading..." : "View more"}
+            View more
           </button>
         )}
       </section>

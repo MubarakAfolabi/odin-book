@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import PostCard from "@/components/ui/PostCard";
+import { PostCardSkeleton, RowSkeleton } from "@/components/ui/skeletons";
 import { sendFollowRequest, unfollow } from "@/lib/followActions";
 import { avatarColors, initialsOf } from "@/lib/chat";
 import type { Tag } from "@/lib/explore";
 import type { Person } from "@/lib/people";
 import type { Post } from "@/lib/posts";
-import PostCard from "../ui/PostCard";
 
 const tabs = ["Trending", "Latest", "People"] as const;
 type Tab = (typeof tabs)[number];
@@ -31,9 +32,7 @@ export default function ExploreClient({
   const q = query.trim();
   const sort = tab === "Trending" ? "trending" : "latest";
 
-  // Runs when the tab or the search text changes
   useEffect(() => {
-    // the first render already has the trending posts from the server
     if (first.current) {
       first.current = false;
       return;
@@ -45,6 +44,11 @@ export default function ExploreClient({
       async () => {
         setLoading(true);
         setError(null);
+
+        // 1. clear the old results, so the placeholders replace them
+        //    instead of sitting under posts from the previous search
+        if (tab === "People") setPeople([]);
+        else setPosts([]);
 
         try {
           const url =
@@ -174,17 +178,18 @@ export default function ExploreClient({
       )}
 
       {tab === "People" ? (
-        people.length === 0 && !loading ? (
-          <p className="py-10 text-center text-muted-foreground">
-            No people found.
-          </p>
-        ) : (
+        <>
+          {people.length === 0 && !loading && !error && (
+            <p className="py-10 text-center text-muted-foreground">
+              No people found.
+            </p>
+          )}
           <ul className="flex flex-col gap-3">
             {people.map((p) => (
               <PersonRow key={p.id} person={p} />
             ))}
           </ul>
-        )
+        </>
       ) : (
         <section className="flex flex-col gap-4">
           {posts.length === 0 && !loading && !error && (
@@ -192,25 +197,39 @@ export default function ExploreClient({
               {q ? `No posts found for "${q}".` : "Nothing here yet."}
             </p>
           )}
+
           {posts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
 
-          {nextCursor && (
+          {nextCursor && !loading && (
             <button
               type="button"
               onClick={loadMore}
-              disabled={loading}
-              className="mx-auto h-10 cursor-pointer rounded-full bg-muted px-6 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              className="mx-auto h-10 cursor-pointer rounded-full bg-muted px-6 text-sm font-bold"
             >
-              {loading ? "Loading..." : "View more"}
+              View more
             </button>
           )}
         </section>
       )}
 
       {loading && (
-        <p className="text-center text-sm text-muted-foreground">Loading...</p>
+        <div role="status" aria-busy="true" className="flex flex-col gap-4">
+          <span className="sr-only">Loading results</span>
+          {tab === "People" ? (
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              {[0, 1, 2].map((i) => (
+                <RowSkeleton key={i} />
+              ))}
+            </div>
+          ) : (
+            <>
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </>
+          )}
+        </div>
       )}
     </div>
   );
@@ -225,7 +244,7 @@ function PersonRow({ person }: { person: Person }) {
     setBusy(true);
 
     const prev = status;
-    setStatus(prev === "none" ? "requested" : "none"); // update the screen first
+    setStatus(prev === "none" ? "requested" : "none");
 
     const ok =
       prev === "none"

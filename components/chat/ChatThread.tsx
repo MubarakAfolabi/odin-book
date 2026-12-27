@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
+import Skeleton from "@/components/ui/Skeleton";
 import { useChat } from "@/context/ChatContext";
 import { avatarColors, initialsOf } from "@/lib/chat";
 
 export default function ChatThread() {
-  const { active, messages, error, closeChat, sendMessage } = useChat();
+  const { active, messages, messagesLoading, error, closeChat, sendMessage } =
+    useChat();
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -52,7 +54,17 @@ export default function ChatThread() {
 
       <div className="flex flex-1 flex-col overflow-y-auto p-4 md:p-6">
         <div className="mt-auto flex flex-col gap-1">
-          {messages.length === 0 && (
+          {messagesLoading && messages.length === 0 && (
+            <div role="status" aria-busy="true" className="flex flex-col gap-2">
+              <span className="sr-only">Loading messages</span>
+              <Skeleton className="h-10 w-48 self-start rounded-2xl" />
+              <Skeleton className="h-10 w-56 self-end rounded-2xl" />
+              <Skeleton className="h-10 w-40 self-start rounded-2xl" />
+              <Skeleton className="h-10 w-52 self-end rounded-2xl" />
+            </div>
+          )}
+
+          {messages.length === 0 && !messagesLoading && (
             <p className="py-6 text-center text-sm text-muted-foreground">
               Say hi to {person.firstname}.
             </p>

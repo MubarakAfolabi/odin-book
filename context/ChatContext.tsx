@@ -12,17 +12,20 @@ import {
 } from "react";
 import type { Conversation, Message } from "@/lib/chat";
 
+type StartChatResult = { id: string | null; error?: string };
+
 type ChatContextValue = {
   conversations: Conversation[];
   active: Conversation | null;
   messages: Message[];
   unreadTotal: number;
   loading: boolean;
+  messagesLoading: boolean;
   error: string | null;
   openChat: (id: string) => void;
   closeChat: () => void;
   sendMessage: (text: string) => Promise<void>;
-  startChat: (userId: string) => Promise<string | null>;
+  startChat: (userId: string) => Promise<StartChatResult>;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -38,6 +41,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
+  const [messagesLoading, setMessagesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const activeRef = useRef<string | null>(null);
@@ -66,6 +70,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       ]);
     } catch {
       // ignore, the next poll will try again
+    } finally {
+      // runs on success and failure, so the skeleton never gets stuck
+      if (activeRef.current === id) setMessagesLoading(false);
     }
   }, []);
 
@@ -82,6 +89,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!activeId) {
       setMessages([]);
+      setMessagesLoading(false);
       return;
     }
     loadMessages(activeId);
@@ -93,8 +101,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const openChat = useCallback((id: string) => {
     setError(null);
-    setMessages([]);
+
+    // only reset the thread when switching to a different chat
+    if (activeRef.current !== id) {
+      setMessages([]);
+      setMessagesLoading(true);
+    }
     setActiveId(id);
+
     // the server marks it read when the thread loads, so clear the dot right away
     setConversations((prev) =>
       prev.map((c) => (c.id === id ? { ...c, unread: 0 } : c)),
@@ -147,10 +161,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [activeId, loadConversations],
   );
 
-  // Opens (or creates) a chat with someone. Returns the conversation id, or null.
+  // Opens (or creates) a chat with someone. Returns the id, or the reason it failed.
   const startChat = useCallback(
-    async (userId: string) => {
-      setError(null);
+    async (userId: string): Promise<StartChatResult> => {
       try {
         const res = await fetch("/api/conversations", {
           method: "POST",
@@ -161,20 +174,20 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         const data = await res.json().catch(() => null);
 
         if (!res.ok) {
-          setError(
-            data?.errors?.[0]?.message ??
+          return {
+            id: null,
+            error:
+              data?.errors?.[0]?.message ??
               data?.message ??
               "Could not start the chat",
-          );
-          return null;
+          };
         }
 
         await loadConversations();
         openChat(data.conversation.id);
-        return data.conversation.id as string;
+        return { id: data.conversation.id as string };
       } catch {
-        setError("Network error. Please try again.");
-        return null;
+        return { id: null, error: "Network error. Please try again." };
       }
     },
     [loadConversations, openChat],
@@ -187,6 +200,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       messages,
       unreadTotal: conversations.reduce((sum, c) => sum + c.unread, 0),
       loading,
+      messagesLoading,
       error,
       openChat,
       closeChat,
@@ -198,6 +212,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       activeId,
       messages,
       loading,
+      messagesLoading,
       error,
       openChat,
       closeChat,
