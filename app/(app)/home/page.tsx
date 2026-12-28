@@ -1,7 +1,7 @@
 import CreatePost from "@/components/home/CreatePost";
 import FollowRequest from "@/components/home/FollowRequest";
+import HomeFeed from "@/components/home/HomeFeed";
 import WhoToFollow from "@/components/home/WhoToFollow";
-import PostCard from "@/components/ui/PostCard";
 import { getFollowRequests, getPeople } from "@/lib/people";
 import { getFeed } from "@/lib/posts";
 
@@ -19,11 +19,7 @@ export default async function Home() {
         <h1 className="text-3xl mb-2">Home</h1>
         <CreatePost />
 
-        <div className="space-y-4">
-          {feed.posts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <HomeFeed key={feed.posts[0]?.id} initial={feed} />
       </section>
 
       <aside className="hidden lg:flex flex-col gap-4 shrink-0">
