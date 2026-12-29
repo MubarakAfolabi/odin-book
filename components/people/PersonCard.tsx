@@ -1,14 +1,6 @@
+import Avatar from "@/components/ui/Avatar";
 import type { Person } from "@/lib/people";
 import Link from "next/link";
-
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
 
 const button = {
   none: { label: "Follow", style: "bg-primary text-primary-foreground" },
@@ -31,8 +23,6 @@ export default function PersonCard({
   onDecline: () => void;
 }) {
   const fullName = `${person.firstname} ${person.lastname}`;
-  const initials =
-    `${person.firstname.charAt(0)}${person.lastname.charAt(0)}`.toUpperCase();
 
   const wantsToFollowYou =
     person.status === "none" && person.followsYou === "requested";
@@ -49,11 +39,7 @@ export default function PersonCard({
         href={`/profile/${person.username}`}
         className="flex flex-col items-center gap-1"
       >
-        <div
-          className={`mb-2 flex size-20 items-center justify-center rounded-full text-2xl font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
-        >
-          {initials}
-        </div>
+        <Avatar user={person} className="mb-2 size-20 text-2xl" />
 
         <h2 className="text-lg">{fullName}</h2>
         <p className="mb-3 text-sm text-muted-foreground">@{person.username}</p>

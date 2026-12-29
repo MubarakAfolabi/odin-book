@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 import { useChat } from "@/context/ChatContext";
-import { avatarColors, initialsOf } from "@/lib/chat";
+import Avatar from "@/components/ui/Avatar";
 
 export default function ChatThread() {
   const { active, messages, messagesLoading, error, closeChat, sendMessage } =
@@ -38,11 +38,7 @@ export default function ChatThread() {
           <ArrowLeft size={20} />
         </button>
 
-        <div
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
-        >
-          {initialsOf(person)}
-        </div>
+        <Avatar user={person} className="size-11" />
 
         <div>
           <p className="font-bold">

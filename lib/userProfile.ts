@@ -9,6 +9,7 @@ export type UserProfile = {
   email: string;
   bio: string;
   color: string;
+  avatar?: string | null;
   accent: string;
   createdAt: string;
   _count: {

@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/components/ui/Avatar";
 import { useRef, useState } from "react";
 import { Bookmark, Flame, Heart, MessageCircle, Smile } from "lucide-react";
 import TimeAgo from "./TimeAgo";
@@ -7,26 +8,12 @@ import type { Post } from "@/lib/posts";
 import Link from "next/link";
 
 type Reaction = "love" | "fire" | "laugh";
-type Author = Post["author"];
 
 const reactionMap = {
   love: { label: "Love", Icon: Heart, color: "text-accent", filled: true },
   fire: { label: "Fire", Icon: Flame, color: "text-orange", filled: true },
   laugh: { label: "Laugh", Icon: Smile, color: "text-gold", filled: false },
 } as const;
-
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
-
-const colorClass = (color: string) => avatarColors[color] ?? "bg-muted";
-const initialsOf = (a: Author) =>
-  `${a.firstname.charAt(0)}${a.lastname.charAt(0)}`.toUpperCase();
 
 export default function PostCard({ post }: { post: Post }) {
   const [reactions, setReactions] = useState(post.reactions);
@@ -169,9 +156,10 @@ export default function PostCard({ post }: { post: Post }) {
       <div className="flex items-center gap-3">
         <Link
           href={`/profile/${post.author.username}`}
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${colorClass(post.author.color)}`}
+          aria-hidden="true"
+          tabIndex={-1}
         >
-          {initialsOf(post.author)}
+          <Avatar user={post.author} />
         </Link>
         <div className="flex flex-col">
           <Link href={`/profile/${post.author.username}`} className="font-bold">
@@ -288,11 +276,7 @@ export default function PostCard({ post }: { post: Post }) {
           )}
           {comments.map((c) => (
             <div key={c.id} className="flex gap-2.5">
-              <div
-                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-background ${colorClass(c.author.color)}`}
-              >
-                {initialsOf(c.author)}
-              </div>
+              <Avatar user={c.author} className="size-8 text-xs" />
               <div className="rounded-lg bg-muted px-3.5 py-2 text-sm">
                 <p className="font-bold">
                   {c.author.firstname} {c.author.lastname}

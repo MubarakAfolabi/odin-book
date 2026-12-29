@@ -24,7 +24,7 @@ export type ProfileData = {
   username: string;
   bio: string;
   accent: string;
-  // color: string;
+  color: string;
   avatar?: string | null;
 };
 

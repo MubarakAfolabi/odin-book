@@ -3,7 +3,7 @@
 import { useState } from "react";
 import TimeAgo from "@/components/ui/TimeAgo";
 import { useChat } from "@/context/ChatContext";
-import { avatarColors, initialsOf } from "@/lib/chat";
+import Avatar from "@/components/ui/Avatar";
 
 export default function ConversationList() {
   const { conversations, active, openChat, loading } = useChat();
@@ -53,11 +53,7 @@ export default function ConversationList() {
                   isActive ? "bg-surface-3" : "hover:bg-surface-3/50"
                 }`}
               >
-                <div
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-full font-bold text-background ${avatarColors[c.participant.color] ?? "bg-muted"}`}
-                >
-                  {initialsOf(c.participant)}
-                </div>
+                <Avatar user={c.participant} className="size-12" />
 
                 <div className="min-w-0 flex-1">
                   <p className={c.unread > 0 ? "font-extrabold" : "font-bold"}>

@@ -1,18 +1,9 @@
 "use client";
 
+import Avatar from "@/components/ui/Avatar";
 import { useRef, useState } from "react";
 import { sendFollowRequest } from "@/lib/followActions";
 import type { Person } from "@/lib/people";
-
-// Full class names, so Tailwind can find them
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
 
 export default function WhoToFollow({ initial }: { initial: Person[] }) {
   const [items, setItems] = useState(
@@ -60,11 +51,7 @@ export default function WhoToFollow({ initial }: { initial: Person[] }) {
         {items.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-12">
             <div className="flex items-center gap-4">
-              <div
-                className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[p.color] ?? "bg-muted"}`}
-              >
-                {`${p.firstname.charAt(0)}${p.lastname.charAt(0)}`.toUpperCase()}
-              </div>
+              <Avatar user={p} />
               <p className="font-bold">
                 {p.firstname} {p.lastname}
               </p>

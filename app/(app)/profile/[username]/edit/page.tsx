@@ -17,6 +17,8 @@ export default async function EditProfilePage() {
         username: userProfile.username,
         bio: userProfile?.bio ?? "",
         accent: userProfile?.accent ?? "#A78BFA",
+        color: userProfile.color,
+        avatar: userProfile.avatar,
       }}
     />
   );

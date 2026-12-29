@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/components/ui/Avatar";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import TimeAgo from "@/components/ui/TimeAgo";
@@ -12,16 +13,6 @@ const filters = [
   { label: "Comments", types: ["COMMENT"] },
   { label: "Follows", types: ["FOLLOW_ACCEPTED"] },
 ] as const;
-
-// Full class names, so Tailwind can find them
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
 
 function describe(n: NotificationItem) {
   if (n.type === "COMMENT") return "commented on your post";
@@ -108,11 +99,7 @@ function Section({
               n.read ? "" : "bg-surface-3/50"
             }`}
           >
-            <div
-              className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[n.actor.color] ?? "bg-muted"}`}
-            >
-              {`${n.actor.firstname.charAt(0)}${n.actor.lastname.charAt(0)}`.toUpperCase()}
-            </div>
+            <Avatar user={n.actor} className="size-12 text-sm" />
 
             <div className="min-w-0 flex-1">
               <p>

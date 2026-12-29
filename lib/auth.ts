@@ -8,6 +8,7 @@ export type UserProp = {
   username: string;
   email: string;
   color: string;
+  avatar?: string | null;
 };
 
 export const getUser = cache(async (): Promise<UserProp | null> => {

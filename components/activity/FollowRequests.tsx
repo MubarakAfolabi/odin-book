@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/components/ui/Avatar";
 import { useRef, useState } from "react";
 import {
   acceptRequest,
@@ -10,15 +11,6 @@ import type { FollowRequest } from "@/lib/people";
 
 type Status = "pending" | "accepted" | "declined";
 type YouFollow = FollowRequest["youFollow"];
-
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
 
 export default function FollowRequests({
   initial,
@@ -93,11 +85,7 @@ export default function FollowRequests({
             key={r.id}
             className="flex items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
           >
-            <div
-              className={`flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[r.color] ?? "bg-muted"}`}
-            >
-              {`${r.firstname.charAt(0)}${r.lastname.charAt(0)}`.toUpperCase()}
-            </div>
+            <Avatar user={r} className="size-12 text-sm" />
 
             <p className="min-w-0 flex-1">
               <b>

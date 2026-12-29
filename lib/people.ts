@@ -6,6 +6,7 @@ export type Person = {
   lastname: string;
   username: string;
   color: string;
+  avatar?: string | null;
   status: "none" | "following" | "requested";
   followsYou: "none" | "following" | "requested";
 };
@@ -16,6 +17,7 @@ export type FollowRequest = {
   lastname: string;
   username: string;
   color: string;
+  avatar?: string | null;
   createdAt: string;
   youFollow: "none" | "following" | "requested";
 };

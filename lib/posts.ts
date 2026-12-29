@@ -6,6 +6,7 @@ export type Author = {
   lastname: string;
   username: string;
   color: string;
+  avatar?: string | null;
 };
 
 export type Comment = {

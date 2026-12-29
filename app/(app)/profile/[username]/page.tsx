@@ -1,3 +1,4 @@
+import Avatar from "@/components/ui/Avatar";
 import ProfilePosts from "@/components/profile/ProfilePosts";
 import MessageButton from "@/components/ui/MessageButton";
 import { getUser } from "@/lib/auth";
@@ -32,10 +33,10 @@ export default async function ProfilePage({
 
         <div className="px-6 pb-6">
           <div className="-mt-14 flex flex-wrap items-end gap-4">
-            <div className="flex size-28 shrink-0 items-center justify-center rounded-full border-4 border-card bg-lime text-4xl font-bold text-background">
-              {userProfile?.firstname.charAt(0)}
-              {userProfile?.lastname.charAt(0)}
-            </div>
+            <Avatar
+              user={userProfile}
+              className="size-28 border-4 border-card text-4xl"
+            />
 
             <div className="min-w-36 flex-1 pb-1">
               <h1 className="text-2xl">

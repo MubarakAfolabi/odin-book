@@ -5,7 +5,7 @@ import Link from "next/link";
 import PostCard from "@/components/ui/PostCard";
 import { PostCardSkeleton, RowSkeleton } from "@/components/ui/skeletons";
 import { sendFollowRequest, unfollow } from "@/lib/followActions";
-import { avatarColors, initialsOf } from "@/lib/chat";
+import Avatar from "@/components/ui/Avatar";
 import type { Tag } from "@/lib/explore";
 import type { Person } from "@/lib/people";
 import type { Post } from "@/lib/posts";
@@ -274,11 +274,7 @@ function PersonRow({ person }: { person: Person }) {
         href={`/profile/${person.username}`}
         className="flex min-w-0 flex-1 items-center gap-4"
       >
-        <div
-          className={`flex size-12 shrink-0 items-center justify-center rounded-full font-bold text-background ${avatarColors[person.color] ?? "bg-muted"}`}
-        >
-          {initialsOf(person)}
-        </div>
+        <Avatar user={person} className="size-12" />
         <div className="min-w-0">
           <p className="truncate font-bold">
             {person.firstname} {person.lastname}

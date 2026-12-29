@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar from "@/components/ui/Avatar";
 import {
   createContext,
   useCallback,
@@ -109,9 +110,6 @@ export function PostModalProvider({
     }
   }
 
-  const initials =
-    `${userProfile.firstname.charAt(0)}${userProfile.lastname.charAt(0)}`.toUpperCase();
-
   return (
     <PostModalContext.Provider value={{ open }}>
       {children}
@@ -140,9 +138,7 @@ export function PostModalProvider({
 
           <div className="flex flex-col gap-4 px-5 py-5">
             <div className="flex items-center gap-3">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-background">
-                {initials}
-              </div>
+              <Avatar user={userProfile} />
               <div>
                 <p className="font-bold">
                   {userProfile.firstname} {userProfile.lastname}

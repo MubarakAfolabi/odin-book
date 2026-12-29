@@ -14,6 +14,7 @@ export type NotificationItem = {
     lastname: string;
     username: string;
     color: string;
+    avatar?: string | null;
   };
 };
 
