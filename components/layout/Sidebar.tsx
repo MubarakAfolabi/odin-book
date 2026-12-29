@@ -14,16 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-
-// Full class names, so Tailwind can find them
-const avatarColors: Record<string, string> = {
-  pink: "bg-pink",
-  gold: "bg-gold",
-  sky: "bg-sky",
-  lavender: "bg-lavender",
-  mint: "bg-mint",
-  lime: "bg-lime",
-};
+import Avatar from "../ui/Avatar";
 
 export default function Sidebar({
   user,
@@ -60,9 +51,6 @@ export default function Sidebar({
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
-
-  const initials =
-    `${user.firstname.charAt(0)}${user.lastname.charAt(0)}`.toUpperCase();
 
   return (
     <aside className="hidden md:flex flex-col justify-between w-62 shrink-0 gap-6 p-4 border-r border-border">
@@ -120,11 +108,7 @@ export default function Sidebar({
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div
-            className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-background ${avatarColors[user.color] ?? "bg-lime"}`}
-          >
-            {initials}
-          </div>
+          <Avatar user={user} />
           <div>
             <p className="font-bold">
               {user.firstname} {user.lastname}

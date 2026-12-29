@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import AvatarPicker from "@/components/profile/AvatarPicker";
 
 const BIO_MAX = 160;
 
@@ -23,6 +24,8 @@ export type ProfileData = {
   username: string;
   bio: string;
   accent: string;
+  // color: string;
+  avatar?: string | null;
 };
 
 export default function EditProfileForm({ profile }: { profile: ProfileData }) {
@@ -30,13 +33,14 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
 
   const [firstname, setFirstName] = useState(profile.firstname);
   const [lastname, setLastName] = useState(profile.lastname);
-  const [username, setUsername] = useState(profile.username);
   const [bio, setBio] = useState(profile.bio);
   const [accent, setAccent] = useState(profile.accent);
+  const [avatar, setAvatar] = useState<{ file: File | null; remove: boolean }>({
+    file: null,
+    remove: false,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const initials = `${firstname.charAt(0)}${lastname.charAt(0)}`.toUpperCase();
 
   function pickAccent(value: string) {
     setAccent(value);
@@ -54,20 +58,31 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
     setSaving(true);
 
     try {
+      const formData = new FormData();
+      formData.append("firstname", firstname);
+      formData.append("lastname", lastname);
+      formData.append("bio", bio);
+      formData.append("accent", accent);
+      if (avatar.file) formData.append("avatar", avatar.file);
+      else if (avatar.remove) formData.append("removeAvatar", "true");
+
       const res = await fetch("/api/profile", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ firstname, lastname, bio, accent }),
+        body: formData,
       });
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        setError(data?.message ?? "Could not save your changes");
+        setError(
+          data?.errors?.[0]?.message ??
+            data?.message ??
+            "Could not save your changes",
+        );
         return;
       }
 
-      router.push(`/profile/${username}`);
+      router.push(`/profile/${profile.username}`);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -91,19 +106,23 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
           </div>
 
           <div className="px-6 pb-6">
-            <div className="-mt-12 mb-6 flex flex-wrap items-end gap-4">
-              <div className="relative">
-                <div className="flex size-26 items-center justify-center rounded-full border-4 border-card bg-lime text-3xl font-bold text-background">
-                  {initials}
-                </div>
-              </div>
+            <div className="-mt-12 mb-6">
+              <AvatarPicker
+                user={{
+                  firstname,
+                  lastname,
+                  color: profile.color,
+                  avatar: profile.avatar,
+                }}
+                onChange={setAvatar}
+              />
             </div>
 
             <div className="flex flex-col gap-4">
               <div className="flex justify-between gap-4">
                 <div className="flex-1">
                   <label
-                    htmlFor="firstName"
+                    htmlFor="firstname"
                     className="mb-1.5 block text-sm font-bold text-muted-foreground"
                   >
                     First Name
@@ -124,7 +143,7 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
                     Last Name
                   </label>
                   <input
-                    id="lastName"
+                    id="lastname"
                     value={lastname}
                     onChange={(e) => setLastName(e.target.value)}
                     maxLength={30}
@@ -146,10 +165,8 @@ export default function EditProfileForm({ profile }: { profile: ProfileData }) {
                   </span>
                   <input
                     id="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                    minLength={3}
-                    maxLength={30}
+                    value={profile.username}
+                    readOnly
                     disabled
                     className={`${inputClass} pl-8`}
                   />

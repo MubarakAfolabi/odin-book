@@ -31,5 +31,5 @@ export const avatarColors: Record<string, string> = {
   lime: "bg-lime",
 };
 
-export const initialsOf = (p: Participant) =>
+export const initialsOf = (p: { firstname: string; lastname: string }) =>
   `${p.firstname.charAt(0)}${p.lastname.charAt(0)}`.toUpperCase();
