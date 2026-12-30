@@ -4,6 +4,7 @@ import Avatar from "@/components/ui/Avatar";
 import { useRef, useState } from "react";
 import { acceptRequest } from "@/lib/followActions";
 import type { FollowRequest as FollowRequestType } from "@/lib/people";
+import Link from "next/link";
 
 export default function FollowRequest({
   initial,
@@ -50,12 +51,15 @@ export default function FollowRequest({
       <ul className="flex flex-col gap-4">
         {items.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-12">
-            <div className="flex items-center gap-4">
+            <Link
+              href={`/profile/${r.username}`}
+              className="flex items-center gap-4"
+            >
               <Avatar user={r} />
               <p className="font-bold">
                 {r.firstname} {r.lastname}
               </p>
-            </div>
+            </Link>
 
             {r.accepted ? (
               <p className="text-sm font-bold text-success">Accepted</p>

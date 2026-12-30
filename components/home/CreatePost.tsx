@@ -1,12 +1,19 @@
 "use client";
 
 import { useCreatePost } from "@/context/PostModalContext";
+import Avatar from "../ui/Avatar";
+import { UserProp } from "@/lib/auth";
 
-export default function CreatePost() {
+type Props = {
+  user: UserProp;
+};
+
+export default function CreatePost({ user }: Props) {
   const { open } = useCreatePost();
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4">
+      <Avatar user={user} />
       <input
         type="text"
         name="content"
