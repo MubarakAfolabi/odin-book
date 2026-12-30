@@ -35,7 +35,7 @@ export default async function ProfilePage({
           <div className="-mt-14 flex flex-wrap items-end gap-4">
             <Avatar
               user={userProfile}
-              className="size-28 border-4 border-card text-4xl"
+              className="relative z-10 size-28 border-4 border-card text-4xl"
             />
 
             <div className="min-w-36 flex-1 pb-1">
